@@ -375,6 +375,24 @@
   <script>
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
+    const jumpSound = new Audio("mario-fireball.mp3");
+    const shotSound = new Audio("deagle-shot-sounds-from-csgo.mp3");
+    const bgMusic = new Audio("the_mountain-retro-game-593063.mp3");
+    bgMusic.loop = true;
+    function playJumpSound() {
+      jumpSound.currentTime = 0;
+      jumpSound.play().catch(() => {});
+    }
+    function playShotSound() {
+      const shot = shotSound.cloneNode();
+      shot.play().catch(() => {});
+    }
+    function startBackgroundMusic() {
+      if (bgMusic.paused) bgMusic.play().catch(() => {});
+    }
+    function stopBackgroundMusic() {
+      bgMusic.pause();
+    }
 
     const WIDTH = 960;
     const HEIGHT = 540;
@@ -746,11 +764,13 @@
       startJump() {
         if (this.onGround && !this.ducking) {
           this.velY = JUMP_FORCE; this.onGround = false; this.isLongJumping = false; this.standingBlock = null;
+          playJumpSound();
         }
       }
       startLongJump() {
         if (this.onGround && !this.ducking) {
           this.velY = LONG_JUMP_FORCE; this.onGround = false; this.isLongJumping = true; this.standingBlock = null;
+          playJumpSound();
         }
       }
       takeDamage() {
@@ -1117,6 +1137,7 @@
 
       showHomePage() {
         this.state = "HOME";
+        stopBackgroundMusic();
         document.getElementById("level-modal").classList.remove("active");
         document.getElementById("home-screen").classList.add("active");
         this.renderHomePage();
@@ -1322,6 +1343,7 @@
 
       lockGame() {
         this.state = "LOCKED";
+        stopBackgroundMusic();
         this.sessionTimer = 0;
         localStorage.setItem(STORAGE_KEY_LOCKED, "true");
         localStorage.setItem(STORAGE_KEY_TIMER, "0");
@@ -1365,6 +1387,7 @@
           const mx = this.player.x + this.player.w + 4;
           const my = this.player.y + this.player.h / 2 - 4;
           this.projectiles.push(new Projectile(mx, my, 1, 680));
+          playShotSound();
           for (let i = 0; i < 4; i++) {
             this.particles.push(new Particle(mx, my, randRange(40, 140), randRange(-60, 60), "#fff078", 5, 0.14, 0));
           }
@@ -1382,6 +1405,7 @@
         this.player.reset();
         this.loadStage(1);
         this.state = "PLAYING";
+        startBackgroundMusic();
       }
 
       respawnFromCheckpoint() {
@@ -1395,6 +1419,7 @@
         this.stageTimer = cp.stageTimer;
         this.checkpointSpawnedInStage = cp.stageTimer < STAGE_SETTINGS[cp.stage].duration;
         this.state = "PLAYING";
+        startBackgroundMusic();
       }
 
       loadStage(num) {

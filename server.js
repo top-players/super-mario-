@@ -1,13 +1,18 @@
-const http = require("http");
-const fs = require("fs");
-const path = require("path");
+import http from "http";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = 8000;
 
 const ROUTES = {
   "/": path.join(__dirname, "index.html"),
   "/2d": path.join(__dirname, "index.html"),
   "/3d": path.join(__dirname, "3d.html"),
+  "/mario-fireball.mp3": path.join(__dirname, "mario-fireball.mp3"),
+  "/deagle-shot-sounds-from-csgo.mp3": path.join(__dirname, "deagle-shot-sounds-from-csgo.mp3"),
+  "/the_mountain-retro-game-593063.mp3": path.join(__dirname, "the_mountain-retro-game-593063.mp3"),
 };
 
 const server = http.createServer((req, res) => {
@@ -24,7 +29,8 @@ const server = http.createServer((req, res) => {
       res.end("Error loading page");
       return;
     }
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    const type = filePath.endsWith(".mp3") ? "audio/mpeg" : "text/html; charset=utf-8";
+    res.writeHead(200, { "Content-Type": type });
     res.end(data);
   });
 });
